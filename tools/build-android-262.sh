@@ -166,10 +166,12 @@ tasks.register("dumpMinecraftApi") {
         ]
         classes.each { clazz ->
             println("=== JAVAP " + clazz + " ===")
-            exec {
-                commandLine "javap", "-classpath", cp, "-p", clazz
-                ignoreExitValue = true
-            }
+            def process = new ProcessBuilder("javap", "-classpath", cp, "-p", clazz)
+                .redirectErrorStream(true)
+                .start()
+            process.inputStream.eachLine { println(it) }
+            def exitCode = process.waitFor()
+            println("JAVAP_EXIT=" + exitCode)
         }
     }
 }
