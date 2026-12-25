@@ -96,8 +96,23 @@ loom {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    ext.includeModule = { name ->
+        def module = fabricApi.module(name, project.fabric_version)
+        modImplementation(module)
+        include(module)
+    }
+
+    includeModule("fabric-api-base")
+    includeModule("fabric-resource-loader-v0")
+    includeModule("fabric-resource-loader-v1")
+    includeModule("fabric-rendering-v1")
+    includeModule("fabric-renderer-api-v1")
+    includeModule("fabric-rendering-fluids-v1")
+    includeModule("fabric-block-view-api-v2")
+    includeModule("fabric-lifecycle-events-v1")
+    includeModule("fabric-transitive-access-wideners-v1")
 
     implementation "org.lwjgl:lwjgl:${project.lwjgl_version}"
     implementation "org.lwjgl:lwjgl-vulkan:${project.lwjgl_version}"
@@ -170,7 +185,12 @@ tasks.register("dumpMinecraftApi") {
             "com.mojang.blaze3d.platform.MonitorManager",
             "com.mojang.blaze3d.vertex.DefaultVertexFormat",
             "com.mojang.blaze3d.pipeline.BindGroupLayout",
+            "com.mojang.blaze3d.pipeline.BindGroupLayout\$UniformDescription",
             "com.mojang.blaze3d.pipeline.RenderPipeline",
+            "com.mojang.blaze3d.systems.GpuDevice",
+            "com.mojang.blaze3d.systems.GpuDeviceBackend",
+            "com.mojang.blaze3d.systems.CommandEncoderBackend",
+            "com.mojang.blaze3d.systems.RenderPassBackend",
             "com.mojang.blaze3d.systems.CommandEncoder",
             "com.mojang.blaze3d.systems.RenderPass",
             "com.mojang.blaze3d.platform.Window",
@@ -182,7 +202,11 @@ tasks.register("dumpMinecraftApi") {
             "net.minecraft.client.renderer.rendertype.RenderSetup",
             "net.minecraft.client.renderer.RenderBuffers",
             "net.minecraft.client.Minecraft",
-            "net.minecraft.client.gui.navigation.FocusNavigationEvent"
+            "net.minecraft.client.gui.navigation.FocusNavigationEvent",
+            "net.minecraft.client.gui.GuiGraphics",
+            "net.minecraft.client.gui.GuiGraphicsExtractor",
+            "net.minecraft.client.gui.render.state.GuiElementRenderState",
+            "net.minecraft.client.color.block.BlockColor"
         ]
         classes.each { clazz ->
             println("=== JAVAP " + clazz + " ===")
