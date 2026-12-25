@@ -155,7 +155,12 @@ tasks.register("dumpMinecraftApi") {
         def tokens = ["GpuBuffer", "TextureFormat", "VertexFormat", "IndexType",
                       "MultiBufferSource", "OutlineBufferSource", "SubmitNode",
                       "RenderPipeline", "UniformDescription", "Tesselator",
-                      "BufferBuilder", "WindowAccessor", "BrightnessGetter"]
+                      "BufferBuilder", "WindowAccessor", "BrightnessGetter",
+                      "GuiElementRenderState", "GuiRenderState", "DepthTestFunction",
+                      "BlockColorProvider", "BlockAndTintGetter", "LevelRenderState",
+                      "BlockStateModel", "BakedQuad", "ItemRenderTypeGetter",
+                      "BlockVertexConsumerProvider", "FluidRenderHandlerRegistry",
+                      "QuadView", "TerrainRenderContext"]
         cpFiles.findAll { it.isFile() && it.name.endsWith(".jar") }.each { file ->
             try {
                 new java.util.zip.ZipFile(file).withCloseable { zip ->
