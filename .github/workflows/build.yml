@@ -8,6 +8,7 @@ on: [pull_request, push]
 
 jobs:
   build:
+    if: github.ref != 'refs/heads/android/26.2-redmi13c-rebuild'
     strategy:
       matrix:
         # Use these Java versions
