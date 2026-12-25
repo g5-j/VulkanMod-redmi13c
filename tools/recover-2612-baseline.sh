@@ -44,21 +44,38 @@ echo "==> Extracting the official release JAR..."
 )
 
 echo "==> Checking whether Modrinth published a sources classifier..."
-SOURCES_URL="https://api.modrinth.com/maven/maven/modrinth/$PROJECT_ID/$VERSION_ID/$PROJECT_ID-$VERSION_ID-sources.jar"
-if curl --fail --location --silent --show-error "$SOURCES_URL" -o "$WORK/sources.jar"; then
+SOURCES_URL="https://api.modrinth.com/maven/maven/modrinth/JYQhtZtO/CEmnv55N/JYQhtZtO-CEmnv55N-sources.jar"
+if curl --fail --location --silent "$SOURCES_URL" -o "$WORK/sources.jar"; then
   echo "==> Source JAR found; extracting it..."
+  rm -rf "$WORK/source"
   mkdir -p "$WORK/source"
   (cd "$WORK/source" && jar xf "$WORK/sources.jar")
   echo "source_kind=published-sources-jar" > "$WORK/source-kind.txt"
 else
-  echo "==> No sources classifier; decompiling the exact published JAR with CFR..."
-  CFR_VERSION="0.152"
-  CFR_JAR="$WORK/cfr-$CFR_VERSION.jar"
+  echo "==> No sources classifier; decompiling with Vineflower (modern Java bytecode support)..."
   curl --fail --location --retry 3 \
-    "https://repo.maven.apache.org/maven2/org/benf/cfr/$CFR_VERSION/cfr-$CFR_VERSION.jar" \
-    -o "$CFR_JAR"
-  java -jar "$CFR_JAR" "$JAR" --outputdir "$WORK/source" --silent true
-  echo "source_kind=decompiled-from-official-release-cfr-$CFR_VERSION" > "$WORK/source-kind.txt"
+    "https://repo.maven.apache.org/maven2/org/vineflower/vineflower/maven-metadata.xml" \
+    -o "$WORK/vineflower-metadata.xml"
+  VINEFLOWER_VERSION="$(python3 - "$WORK/vineflower-metadata.xml" <<'PY'
+import sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+version = root.findtext("./versioning/release")
+if not version:
+    versions = [v.text for v in root.findall("./versioning/versions/version") if v.text]
+    if not versions:
+        raise SystemExit("Vineflower version metadata has no release")
+    version = versions[-1]
+print(version)
+PY
+)"
+  VINEFLOWER_JAR="$WORK/vineflower-$VINEFLOWER_VERSION.jar"
+  curl --fail --location --retry 3 \
+    "https://repo.maven.apache.org/maven2/org/vineflower/vineflower/$VINEFLOWER_VERSION/vineflower-$VINEFLOWER_VERSION.jar" \
+    -o "$VINEFLOWER_JAR"
+  rm -rf "$WORK/source"
+  mkdir -p "$WORK/source"
+  java -jar "$VINEFLOWER_JAR" "$JAR" "$WORK/source"
+  echo "source_kind=decompiled-from-official-release-vineflower-$VINEFLOWER_VERSION" > "$WORK/source-kind.txt"
 fi
 
 echo "==> Recording the recovered source inventory..."
