@@ -8,9 +8,26 @@ WORK="$ROOT/build/26.1.2-baseline"
 mkdir -p "$WORK/upstream-jar" "$WORK/source"
 
 echo "==> Resolving the official Modrinth release metadata..."
-curl --fail --location --retry 3 --retry-delay 2 \
+if ! curl --fail --location --retry 2 --retry-delay 2 \
+  --user-agent "VulkanMod-Android-Build/1.0 (GitHub Actions)" \
   "https://api.modrinth.com/v2/version/$VERSION_ID" \
-  -o "$WORK/version.json"
+  -o "$WORK/version.json"; then
+  echo "==> Modrinth API is rate-limited; using the exact official CDN file URL..."
+  cat > "$WORK/version.json" <<'JSON'
+{
+  "id": "CEmnv55N",
+  "version_number": "0.6.8+26.1.2",
+  "files": [
+    {
+      "filename": "VulkanMod-0.6.8+26.1.2.jar",
+      "url": "https://cdn.modrinth.com/data/JYQhtZtO/versions/CEmnv55N/VulkanMod-0.6.8%2B26.1.2.jar?mr_download_reason=standalone",
+      "primary": true,
+      "hashes": {}
+    }
+  ]
+}
+JSON
+fi
 
 python3 - "$WORK/version.json" "$WORK" <<'PY'
 import hashlib, json, pathlib, sys, urllib.request
