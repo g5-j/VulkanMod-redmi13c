@@ -1,0 +1,48 @@
+name: Recover VulkanMod 26.2 dev3 baseline
+
+on:
+  push:
+    branches:
+      - android/26.2-redmi13c-rebuild
+    paths:
+      - tools/recover-262-baseline.sh
+      - .github/workflows/recover-262-baseline.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recover-262-baseline
+  cancel-in-progress: true
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Recover exact 26.2 dev3 baseline
+        run: bash tools/recover-262-baseline.sh
+
+      - name: Upload recovered 26.2 baseline
+        uses: actions/upload-artifact@v4
+        with:
+          name: vulkanmod-26.2-dev3-recovered-baseline
+          path: |
+            build/26.2-baseline/VulkanMod-0.6.9-dev.3+26.2.jar
+            build/26.2-baseline/pack-entry.json
+            build/26.2-baseline/modrinth.index.json
+            build/26.2-baseline/source/
+            build/26.2-baseline/upstream-jar/
+            build/26.2-baseline/SOURCE_INVENTORY.txt
+          if-no-files-found: error
+          retention-days: 14
