@@ -154,15 +154,30 @@ tasks.register("dumpMinecraftApi") {
         }
 
         def classes = [
+            "com.mojang.blaze3d.GpuFormat",
+            "com.mojang.blaze3d.PrimitiveTopology",
+            "com.mojang.blaze3d.IndexType",
             "com.mojang.blaze3d.buffers.GpuBuffer",
+            "com.mojang.blaze3d.buffers.GpuBufferSlice",
+            "com.mojang.blaze3d.buffers.GpuBufferSlice$MappedView",
             "com.mojang.blaze3d.textures.GpuTexture",
             "com.mojang.blaze3d.vertex.VertexFormat",
+            "com.mojang.blaze3d.vertex.VertexFormatElement",
+            "com.mojang.blaze3d.vertex.DefaultVertexFormat",
+            "com.mojang.blaze3d.pipeline.BindGroupLayout",
             "com.mojang.blaze3d.pipeline.RenderPipeline",
+            "com.mojang.blaze3d.systems.CommandEncoder",
+            "com.mojang.blaze3d.systems.RenderPass",
+            "com.mojang.blaze3d.platform.Window",
             "net.minecraft.client.renderer.LevelRenderer",
             "net.minecraft.client.renderer.SubmitNodeCollector",
-            "net.minecraft.client.renderer.MultiBufferSource",
-            "net.minecraft.client.renderer.OutlineBufferSource",
-            "net.minecraft.client.Window"
+            "net.minecraft.client.renderer.OrderedSubmitNodeCollector",
+            "net.minecraft.client.renderer.feature.FeatureRenderDispatcher",
+            "net.minecraft.client.renderer.rendertype.RenderType",
+            "net.minecraft.client.renderer.rendertype.RenderSetup",
+            "net.minecraft.client.renderer.RenderBuffers",
+            "net.minecraft.client.Minecraft",
+            "net.minecraft.client.gui.navigation.FocusNavigationEvent"
         ]
         classes.each { clazz ->
             println("=== JAVAP " + clazz + " ===")
