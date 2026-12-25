@@ -4,7 +4,7 @@ import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;
 import net.minecraft.client.color.block.BlockColorProvider;
 import net.minecraft.world.level.block.Block;
 
-public class BlockColorProviderRegistry {
+public class BlockColorRegistry {
 
 	private final Reference2ReferenceOpenHashMap<Block, BlockColorProvider> map = new Reference2ReferenceOpenHashMap<>();
 
@@ -14,7 +14,7 @@ public class BlockColorProviderRegistry {
 		}
 	}
 
-	public BlockColorProvider getBlockColorProvider(Block block) {
+	public BlockColorProvider getBlockColor(Block block) {
 		return this.map.get(block);
 	}
 
