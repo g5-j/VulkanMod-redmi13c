@@ -20,9 +20,10 @@ matches = [
     if "vulkanmod" in pathlib.PurePosixPath(f.get("path", "")).name.lower()
 ]
 if len(matches) != 1:
-    print("VulkanMod-like entries in this pack:")
-    for item in matches:
-        print(item.get("path"), item.get("downloads", []))
+    print("Modrinth index metadata:", json.dumps({k: index.get(k) for k in ("name", "versionId", "dependencies", "overrides")}, indent=2))
+    print("Indexed files:")
+    for item in index.get("files", []):
+        print(item.get("path"))
     raise SystemExit(f"Expected exactly one VulkanMod jar entry, found {len(matches)}")
 if not pathlib.PurePosixPath(matches[0].get("path", "")).name.lower().endswith(".jar"):
     raise SystemExit(f"Matched a non-JAR entry: {matches[0].get('path')}")
