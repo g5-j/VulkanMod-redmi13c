@@ -17,10 +17,15 @@ work = pathlib.Path(sys.argv[1])
 index = json.loads((work / "modrinth.index.json").read_text())
 matches = [
     f for f in index.get("files", [])
-    if pathlib.PurePosixPath(f.get("path", "")).name == "VulkanMod-0.6.9-dev.3+26.2.jar"
+    if "vulkanmod" in pathlib.PurePosixPath(f.get("path", "")).name.lower()
 ]
 if len(matches) != 1:
-    raise SystemExit(f"Expected exactly one VulkanMod 26.2_dev3 file, found {len(matches)}")
+    print("VulkanMod-like entries in this pack:")
+    for item in matches:
+        print(item.get("path"), item.get("downloads", []))
+    raise SystemExit(f"Expected exactly one VulkanMod jar entry, found {len(matches)}")
+if not pathlib.PurePosixPath(matches[0].get("path", "")).name.lower().endswith(".jar"):
+    raise SystemExit(f"Matched a non-JAR entry: {matches[0].get('path')}")
 entry = matches[0]
 downloads = entry.get("downloads", [])
 if not downloads:
