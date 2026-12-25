@@ -1,17 +1,17 @@
 package net.vulkanmod.mixin.render.vertex;
 
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.IndexType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 
-@Mixin(VertexFormat.IndexType.class)
+@Mixin(IndexType.class)
 public class IndexTypeMixin {
 
     /**
      * @author
      */
     @Overwrite
-    public static VertexFormat.IndexType least(int number) {
-        return VertexFormat.IndexType.SHORT;
+    public static IndexType least(int number) {
+        return IndexType.SHORT;
     }
 }
