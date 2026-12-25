@@ -2,19 +2,17 @@
   "schemaVersion": 1,
   "id": "vulkanmod",
   "version": "${version}",
-
   "name": "VulkanMod",
   "description": "Bring Vulkan to Minecraft!",
   "authors": [
-    "Collateral"
+    "Collateral",
+    "g5-j"
   ],
   "contact": {
-    "homepage": "",
+    "homepage": "https://github.com/g5-j/VulkanMod-redmi13c",
     "sources": "https://github.com/xCollateral/VulkanMod"
   },
-
   "icon": "assets/vulkanmod/vlogo.png",
-
   "environment": "client",
   "entrypoints": {
     "client": [
@@ -22,13 +20,14 @@
     ]
   },
   "mixins": [
-    "vulkanmod.mixins.json"
+    "vulkanmod.mixins.json",
+    "vulkanmod.android.mixins.json"
   ],
-  "accessWidener" : "vulkanmod.accesswidener",
-
+  "accessWidener": "vulkanmod.accesswidener",
   "depends": {
-    "fabricloader": ">=0.14.14",
-    "minecraft": "1.21.11"
+    "fabricloader": ">=0.19.3",
+    "minecraft": "26.2",
+    "java": ">=25"
   },
   "custom": {
     "fabric-renderer-api-v1:contains_renderer": true

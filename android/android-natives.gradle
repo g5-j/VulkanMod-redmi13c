@@ -1,0 +1,6 @@
+// Add the pinned Android ARM64 native libraries to the distributable mod JAR.
+tasks.named("jar") {
+    from(rootProject.file("linux")) {
+        into("linux")
+    }
+}

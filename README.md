@@ -1,57 +1,39 @@
-# <a href="https://github.com/xCollateral/VulkanMod"> <img src="./src/main/resources/assets/vulkanmod/vlogo.png" width="125"/> </a>
+# VulkanMod — Redmi 13C / Android port
 
-# VulkanMod
+This fork targets **Minecraft Java Edition 26.2** and Android ARM64, with the Xiaomi Redmi 13C (device codename `gale`) as the primary validation device.
 
-This is a Minecraft mod that introduces a brand new **Vulkan** based voxel rendering engine to **Minecraft** in order to both replace the default OpenGL renderer and bring performance improvements and new features.
-The Vulkan API allows for modern device capabilities that are not possible, or not widely supported, on the default OpenGL renderer.
+It is based directly on [xCollateral/VulkanMod](https://github.com/xCollateral/VulkanMod). The upstream renderer remains the core; Android-specific surface, swapchain, and native-library support is maintained in this fork.
 
-<p style="text-align: left;">
-    <a href="https://ko-fi.com/V7V7CHHJV"><img height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/donate/kofi-singular-alt_vector.svg" alt='Support me on ko-fi.com' style="margin: 5px 5px;"></a>
-    <a href="https://discord.gg/FVXg7AYR2Q"><img height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/social/discord-plural_vector.svg" alt='Discord' style="margin: 5px 5px;"></a>
-</p>
+## Target
 
-## Features
+- Minecraft: 26.2 only
+- Runtime platform: Android ARM64
+- Primary device: Xiaomi Redmi 13C (`gale`)
+- Mod loader: Fabric
+- Java: 25
+- Vulkan: the device driver must expose the Vulkan features required by the renderer
 
-Some of the main VulkanMod's features are:
-- Reduced CPU and GPU Overhead
-- Terrain rendering optimizations, ranging from optimized draw loop to section culling
-- Chunk building optimizations
-- Entity rendering optimizations
-- Native Wayland support (Linux specific)
-- Windowed fullscreen mode
+## Build
 
-## Installation
+Use JDK 25 and the included Gradle wrapper.
 
-### Download Links
+Download the pinned Android ARM64 native libraries, then build:
 
-<p style="text-align: left;">
-    <a href="https://modrinth.com/mod/vulkanmod/versions"><img src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/available/modrinth_vector.svg" alt="Modrinth" style="margin: 5px 5px;"></a>
-    <a href="https://www.curseforge.com/minecraft/mc-mods/vulkanmod"><img src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/available/curseforge_vector.svg" alt="Curseforge" style="margin: 5px 5px;"></a>
-</p>
+```bash
+bash android/download-natives.sh
+./gradlew build
+```
 
-### Install guide:
-![fabric](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/fabric_vector.svg)
+The output JAR is written to `build/libs/`. The Android native libraries are bundled into the JAR under `linux/arm64/`, matching the LWJGL native lookup layout used by Android launchers.
 
-- Install the [fabric modloader](https://fabricmc.net).
-- Download and put the `VulkanMod.jar` file into `.minecraft/mods`
+GitHub Actions performs the native download and build automatically.
 
-## What about shaders?
+## Android implementation
 
-### If you want to use shaders with VulkanMod, then check out [**Beryl**](https://modrinth.com/mod/beryl)
+The Android layer currently contains swapchain pre-rotation handling and renderer mixins. This is not yet a claim of runtime compatibility: the remaining Minecraft 26.2 renderer/API port and on-device validation must pass before a release is considered usable.
 
-<a href="https://modrinth.com/mod/beryl"> <img src="https://cdn.modrinth.com/data/rYeGeBaO/4095a8bee8b54b4f88692e63f0202b45a3106c6b_96.webp" width="56" alt="beryl" style="margin: 5px 5px;"/> </a>
+## Credits and license
 
-
-## Issues
-
-Remember to check the [Wiki](https://github.com/xCollateral/VulkanMod/wiki) we wrote before asking for support!
-
-If you found an issue that hasn't already been reported, then open a new instance in the [issue tab](https://github.com/xCollateral/VulkanMod/issues)
-
-
-
----
-
-Developing this mod requires huge amounts of time and effort. If you want to help me continue developing this project, consider buying me a coffee.
-
-<a href="https://ko-fi.com/V7V7CHHJV"><img src="https://storage.ko-fi.com/cdn/brandasset/v2/support_me_on_kofi_dark.png" width=260 alt='Support me on ko-fi.com'></a>
+- Original renderer: [xCollateral/VulkanMod](https://github.com/xCollateral/VulkanMod)
+- Android swapchain reference implementation: [Endiq-jar/VulkanMod-Android](https://github.com/Endiq-jar/VulkanMod-Android)
+- This project retains the upstream LGPL-3.0 license. Android native binaries are fetched from a pinned upstream Android-port commit and verified against their Git blob hashes.

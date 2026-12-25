@@ -2,15 +2,13 @@
   "required": true,
   "minVersion": "0.8",
   "package": "net.vulkanmod.mixin",
-  "compatibilityLevel": "JAVA_17",
+  "compatibilityLevel": "JAVA_25",
   "plugin": "net.vulkanmod.mixin.MixinPlugin",
-  "mixins": [
-  ],
+  "mixins": [],
   "client": [
     "window.ScreenManagerMixin",
     "window.WindowMixin",
     "window.WindowAccessor",
-
     "chunk.ClientPacketListenerM",
     "chunk.ClientChunkCacheM",
     "chunk.DirectionMixin",
@@ -20,26 +18,21 @@
     "chunk.SectionRenderDispatcherM",
     "chunk.ViewAreaM",
     "chunk.VisibilitySetMixin",
-
     "compatibility.gl.GL11M",
     "compatibility.gl.GL14M",
     "compatibility.gl.GL15M",
     "compatibility.gl.GL30M",
-
     "debug.crash_report.SystemReportM",
     "debug.DebugEntryMemoryM",
     "debug.DebugEntrySystemSpecsM",
     "debug.DebugScreenEntriesM",
     "debug.KeyboardHandlerM",
-
     "matrix.Matrix4fM",
     "matrix.PoseAccessor",
-
     "profiling.GuiMixin",
     "profiling.KeyboardHandlerM",
     "profiling.LevelRendererMixin",
     "profiling.TimerQueryM",
-
     "render.FogRendererMixin",
     "render.GameRendererMixin",
     "render.GuiRendererMixin",
@@ -79,30 +72,24 @@
     "render.vertex.IndexTypeMixin",
     "render.vertex.VertexConsumerM",
     "render.vertex.VertexFormatMixin",
-
     "screen.ScreenM",
     "screen.OptionsScreenM",
-
     "texture.SpriteContentsAnimatedTextureM",
     "texture.TextureAtlasSpriteMixin",
     "texture.image.NativeImageAccessor",
     "texture.update.MLightTexture",
     "texture.update.MTextureManager",
     "util.ScreenshotMixin",
-
     "vertex.DefaultVertexFormatM",
     "vertex.EntityOutlineGeneratorM",
     "vertex.SpriteCoordinateExpanderM",
     "vertex.VertexMultiConsumersM$DoubleM",
     "vertex.VertexMultiConsumersM$MultipleM",
     "vertex.VertexMultiConsumersM$SheetDecalM",
-
     "wayland.InputConstantsM",
     "wayland.KeyboardHandlerM",
     "wayland.MinecraftMixin",
-
     "compatibility.PostPassM",
-
     "voxel.VoxelShapeMixin",
     "fix.MainMixin"
   ],
