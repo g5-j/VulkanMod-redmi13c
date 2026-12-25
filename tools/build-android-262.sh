@@ -159,7 +159,7 @@ tasks.register("dumpMinecraftApi") {
             "com.mojang.blaze3d.IndexType",
             "com.mojang.blaze3d.buffers.GpuBuffer",
             "com.mojang.blaze3d.buffers.GpuBufferSlice",
-            "com.mojang.blaze3d.buffers.GpuBufferSlice$MappedView",
+            "com.mojang.blaze3d.buffers.GpuBufferSlice\$MappedView",
             "com.mojang.blaze3d.textures.GpuTexture",
             "com.mojang.blaze3d.vertex.VertexFormat",
             "com.mojang.blaze3d.vertex.VertexFormatElement",
