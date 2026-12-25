@@ -1,0 +1,49 @@
+name: Build VulkanMod Android migration for Minecraft 26.2
+
+on:
+  push:
+    branches:
+      - android/26.2-redmi13c-rebuild
+    paths:
+      - android/patches/26.1.2/**
+      - tools/recover-2612-baseline.sh
+      - tools/build-android-262.sh
+      - .github/workflows/build-android-262.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vulkanmod-android-262
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle 9.7.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.7.1'
+
+      - name: Migrate and compile for Minecraft 26.2
+        run: bash tools/build-android-262.sh
+
+      - name: Upload Minecraft 26.2 migration JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: vulkanmod-android-26.2-compile-stage
+          path: build/262-port/project/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
