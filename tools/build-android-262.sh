@@ -129,10 +129,57 @@ jar {
         rename { "${it}_${project.base.archivesName.get()}" }
     }
 }
+
+tasks.register("dumpMinecraftApi") {
+    doLast {
+        def cpFiles = configurations.compileClasspath.files
+        def cp = cpFiles.collect { it.absolutePath }.join(File.pathSeparator)
+        println("=== MINECRAFT_262_API_CLASSPATH ===")
+        cpFiles.each { println("CP_ENTRY=" + it.absolutePath) }
+
+        def tokens = ["GpuBuffer", "TextureFormat", "VertexFormat", "IndexType",
+                      "MultiBufferSource", "OutlineBufferSource", "SubmitNode",
+                      "RenderPipeline", "UniformDescription", "Tesselator",
+                      "BufferBuilder", "WindowAccessor", "BrightnessGetter"]
+        cpFiles.findAll { it.isFile() && it.name.endsWith(".jar") }.each { file ->
+            try {
+                new java.util.zip.ZipFile(file).withCloseable { zip ->
+                    zip.entries().each { entry ->
+                        if (tokens.any { token -> entry.name.contains(token) }) {
+                            println("API_ENTRY=" + file.name + "!/" + entry.name)
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+
+        def classes = [
+            "com.mojang.blaze3d.buffers.GpuBuffer",
+            "com.mojang.blaze3d.textures.GpuTexture",
+            "com.mojang.blaze3d.vertex.VertexFormat",
+            "com.mojang.blaze3d.pipeline.RenderPipeline",
+            "net.minecraft.client.renderer.LevelRenderer",
+            "net.minecraft.client.renderer.SubmitNodeCollector",
+            "net.minecraft.client.renderer.MultiBufferSource",
+            "net.minecraft.client.renderer.OutlineBufferSource",
+            "net.minecraft.client.Window"
+        ]
+        classes.each { clazz ->
+            println("=== JAVAP " + clazz + " ===")
+            exec {
+                commandLine "javap", "-classpath", cp, "-p", clazz
+                ignoreExitValue = true
+            }
+        }
+    }
+}
 EOF
 
-echo "==> Running the unobfuscated Minecraft 26.2 build (no mappings/remapping)..."
+echo "==> Inspecting the Minecraft 26.2 rendering API..."
 cd "$PROJECT"
+gradle --no-daemon dumpMinecraftApi
+
+echo "==> Running the unobfuscated Minecraft 26.2 build (no mappings/remapping)..."
 gradle --no-daemon --stacktrace build
 
 echo "==> Verifying the generated mod JAR..."
