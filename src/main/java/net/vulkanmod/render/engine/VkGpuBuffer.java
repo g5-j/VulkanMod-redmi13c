@@ -1,6 +1,8 @@
 package net.vulkanmod.render.engine;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
 import java.util.function.Supplier;
@@ -66,6 +68,16 @@ public class VkGpuBuffer extends GpuBuffer {
     }
 
     @Override
+    public GpuBufferSlice.MappedView map(long offset, long length, boolean read, boolean write) {
+        if (this.closed) throw new IllegalStateException("Buffer is closed");
+        if (this.buffer.getDataPtr() == 0L) throw new IllegalStateException("Buffer memory is not host-mappable");
+        if (offset < 0 || length < 0 || offset + length > this.size()) throw new IndexOutOfBoundsException("Invalid mapped buffer range");
+        ByteBuffer data = MemoryUtil.memByteBuffer(this.buffer.getDataPtr() + offset, Math.toIntExact(length));
+        GpuBufferSlice mappedSlice = this.slice(offset, length);
+        return new GpuBufferSlice.MappedView(mappedSlice, data, () -> {});
+    }
+
+    @Override
     public boolean isClosed() {
         return this.closed;
     }
@@ -106,11 +118,11 @@ public class VkGpuBuffer extends GpuBuffer {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class MappedView implements GpuBuffer.MappedView {
+    public static class LegacyMappedView {
         private final int target;
         private final ByteBuffer data;
 
-        protected MappedView(int i, ByteBuffer byteBuffer) {
+        protected LegacyMappedView(int i, ByteBuffer byteBuffer) {
             this.target = i;
             this.data = byteBuffer;
         }
