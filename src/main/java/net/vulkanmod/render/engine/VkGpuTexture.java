@@ -1,10 +1,10 @@
 package net.vulkanmod.render.engine;
 
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.opengl.GlTexture;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.TextureFormat;
 import it.unimi.dsi.fastutil.ints.*;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;
 import net.fabricmc.api.EnvType;
@@ -28,7 +28,7 @@ public class VkGpuTexture extends GlTexture {
     int clearColor = 0;
     float depthClearValue = 1.0f;
 
-    protected VkGpuTexture(int usage, String string, TextureFormat textureFormat, int width, int height, int layers, int mipLevel, int id, VkGlTexture glTexture) {
+    protected VkGpuTexture(int usage, String string, GpuFormat textureFormat, int width, int height, int layers, int mipLevel, int id, VkGlTexture glTexture) {
         super(usage, string, textureFormat, width, height, layers, mipLevel, id);
         this.id = id;
         this.glTexture = glTexture;
@@ -94,21 +94,21 @@ public class VkGpuTexture extends GlTexture {
         });
     }
 
-    public static TextureFormat textureFormat(int format) {
+    public static GpuFormat textureFormat(int format) {
         return switch (format) {
-            case VK10.VK_FORMAT_R8G8B8A8_UNORM, VK10.VK_FORMAT_B8G8R8A8_UNORM, VK10.VK_FORMAT_R8G8B8A8_SRGB -> TextureFormat.RGBA8;
-            case VK10.VK_FORMAT_R8_UNORM -> TextureFormat.RED8;
-            case VK10.VK_FORMAT_D32_SFLOAT -> TextureFormat.DEPTH32;
+            case VK10.VK_FORMAT_R8G8B8A8_UNORM, VK10.VK_FORMAT_B8G8R8A8_UNORM, VK10.VK_FORMAT_R8G8B8A8_SRGB -> GpuFormat.RGBA8_UNORM;
+            case VK10.VK_FORMAT_R8_UNORM -> GpuFormat.R8_UNORM;
+            case VK10.VK_FORMAT_D32_SFLOAT -> GpuFormat.D32_FLOAT;
             default -> null;
         };
     }
 
-    public static int vkFormat(TextureFormat textureFormat) {
+    public static int vkFormat(GpuFormat textureFormat) {
         return switch (textureFormat) {
-            case RGBA8 -> VK10.VK_FORMAT_R8G8B8A8_UNORM;
-            case RED8 -> VK10.VK_FORMAT_R8_UNORM;
-            case RED8I -> VK10.VK_FORMAT_R8_SINT;
-            case DEPTH32 -> VK10.VK_FORMAT_D32_SFLOAT;
+            case RGBA8_UNORM -> VK10.VK_FORMAT_R8G8B8A8_UNORM;
+            case R8_UNORM -> VK10.VK_FORMAT_R8_UNORM;
+            case R8_SINT -> VK10.VK_FORMAT_R8_SINT;
+            case D32_FLOAT -> VK10.VK_FORMAT_D32_SFLOAT;
         };
     }
 
