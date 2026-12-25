@@ -45,6 +45,31 @@ data["jars"] = [
 path.write_text(json.dumps(data, indent=2) + "\n")
 PY
 
+echo "==> Applying verified Minecraft/Fabric 26.2 source-package migrations..."
+python3 - "$PROJECT/src/main/java" <<'PY'
+import pathlib, sys
+root = pathlib.Path(sys.argv[1])
+replacements = {
+    "net.fabricmc.fabric.api.renderer.v1": "net.fabricmc.fabric.api.client.renderer.v1",
+    "net.minecraft.client.renderer.block.model.BlockModelPart": "net.minecraft.client.renderer.block.dispatch.BlockStateModelPart",
+    "net.minecraft.client.renderer.block.model.BlockStateModel": "net.minecraft.client.renderer.block.dispatch.BlockStateModel",
+    "net.minecraft.client.renderer.block.model.BakedQuad": "net.minecraft.client.resources.model.geometry.BakedQuad",
+    "net.minecraft.world.level.BlockAndTintGetter": "net.minecraft.client.renderer.block.BlockAndTintGetter",
+}
+changed = []
+for path in root.rglob("*.java"):
+    original = path.read_text()
+    updated = original
+    for old, new in replacements.items():
+        updated = updated.replace(old, new)
+    if updated != original:
+        path.write_text(updated)
+        changed.append(path.relative_to(root).as_posix())
+print(f"Updated {len(changed)} Java files")
+for path in changed:
+    print("MIGRATED=" + path)
+PY
+
 cat > "$PROJECT/settings.gradle" <<'EOF'
 pluginManagement {
     repositories {
@@ -157,7 +182,8 @@ tasks.register("dumpMinecraftApi") {
                       "RenderPipeline", "UniformDescription", "Tesselator",
                       "BufferBuilder", "WindowAccessor", "BrightnessGetter",
                       "GuiElementRenderState", "GuiRenderState", "DepthTestFunction",
-                      "BlockColorProvider", "BlockAndTintGetter", "LevelRenderState",
+                      "BlockColorProvider", "BlockColor", "BlockColors", "BlockAndTintGetter", "LevelRenderState",
+                      "LightTexture", "ItemBlockRenderTypes", "BlockModelPart", "ChunkSectionLayer",
                       "BlockStateModel", "BakedQuad", "ItemRenderTypeGetter",
                       "BlockVertexConsumerProvider", "FluidRenderHandlerRegistry",
                       "QuadView", "TerrainRenderContext"]
@@ -211,7 +237,18 @@ tasks.register("dumpMinecraftApi") {
             "net.minecraft.client.gui.GuiGraphics",
             "net.minecraft.client.gui.GuiGraphicsExtractor",
             "net.minecraft.client.gui.render.state.GuiElementRenderState",
-            "net.minecraft.client.color.block.BlockColor"
+            "net.minecraft.client.color.block.BlockColor",
+            "net.minecraft.client.renderer.LightTexture",
+            "net.minecraft.client.renderer.texture.LightTexture",
+            "net.minecraft.client.renderer.ItemBlockRenderTypes",
+            "net.minecraft.client.renderer.chunk.ChunkSectionLayer",
+            "net.minecraft.client.color.block.BlockColors",
+            "net.minecraft.client.renderer.block.dispatch.BlockStateModelPart",
+            "com.mojang.blaze3d.pipeline.DepthStencilState",
+            "com.mojang.blaze3d.pipeline.RenderPassDescriptor",
+            "com.mojang.blaze3d.systems.GpuSurfaceBackend",
+            "com.mojang.blaze3d.systems.GpuQueryPool",
+            "com.mojang.blaze3d.systems.DeviceInfo"
         ]
         classes.each { clazz ->
             println("=== JAVAP " + clazz + " ===")
