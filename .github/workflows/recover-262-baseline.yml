@@ -1,4 +1,4 @@
-name: Recover VulkanMod 26.2 dev3 baseline
+name: Locate official VulkanMod 26.2 build
 
 on:
   push:
@@ -13,11 +13,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: recover-262-baseline
+  group: locate-vulkanmod-262
   cancel-in-progress: true
 
 jobs:
-  recover:
+  locate:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -30,19 +30,13 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      - name: Recover exact 26.2 dev3 baseline
+      - name: Query and recover official 26.2 build
         run: bash tools/recover-262-baseline.sh
 
-      - name: Upload recovered 26.2 baseline
+      - name: Upload lookup result
         uses: actions/upload-artifact@v4
         with:
-          name: vulkanmod-26.2-dev3-recovered-baseline
-          path: |
-            build/26.2-baseline/VulkanMod-0.6.9-dev.3+26.2.jar
-            build/26.2-baseline/pack-entry.json
-            build/26.2-baseline/modrinth.index.json
-            build/26.2-baseline/source/
-            build/26.2-baseline/upstream-jar/
-            build/26.2-baseline/SOURCE_INVENTORY.txt
+          name: official-vulkanmod-26.2-lookup
+          path: build/26.2-baseline/
           if-no-files-found: error
           retention-days: 14
