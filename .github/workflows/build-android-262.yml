@@ -8,6 +8,7 @@ on:
       - android/patches/26.1.2/**
       - tools/recover-2612-baseline.sh
       - tools/build-android-262.sh
+      - src/main/java/**
       - .github/workflows/build-android-262.yml
   workflow_dispatch:
 
