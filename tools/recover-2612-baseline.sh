@@ -69,26 +69,18 @@ if curl --fail --location --silent "$SOURCES_URL" -o "$WORK/sources.jar"; then
   (cd "$WORK/source" && jar xf "$WORK/sources.jar")
   echo "source_kind=published-sources-jar" > "$WORK/source-kind.txt"
 else
-  echo "==> No sources classifier; decompiling with Vineflower (modern Java bytecode support)..."
-  curl --fail --location --retry 3 \
-    "https://repo.maven.apache.org/maven2/org/vineflower/vineflower/maven-metadata.xml" \
-    -o "$WORK/vineflower-metadata.xml"
-  VINEFLOWER_VERSION="$(python3 - "$WORK/vineflower-metadata.xml" <<'PY'
-import sys, xml.etree.ElementTree as ET
-root = ET.parse(sys.argv[1]).getroot()
-version = root.findtext("./versioning/release")
-if not version:
-    versions = [v.text for v in root.findall("./versioning/versions/version") if v.text]
-    if not versions:
-        raise SystemExit("Vineflower version metadata has no release")
-    version = versions[-1]
-print(version)
-PY
-)"
+  echo "==> No sources classifier; decompiling with pinned Vineflower (modern Java bytecode support)..."
+  VINEFLOWER_VERSION="1.12.0"
+  VINEFLOWER_SHA256="1dfcfe974395734fa467ce620661c7623d05ba83670de0529b1fbd63ff548b9d"
   VINEFLOWER_JAR="$WORK/vineflower-$VINEFLOWER_VERSION.jar"
-  curl --fail --location --retry 3 \
-    "https://repo.maven.apache.org/maven2/org/vineflower/vineflower/$VINEFLOWER_VERSION/vineflower-$VINEFLOWER_VERSION.jar" \
+  echo "==> Downloading Vineflower from its official GitHub release (Maven Central fallback avoided)..."
+  curl --fail --location --retry 3 --retry-all-errors \
+    "https://github.com/Vineflower/vineflower/releases/download/$VINEFLOWER_VERSION/vineflower-$VINEFLOWER_VERSION.jar" \
     -o "$VINEFLOWER_JAR"
+  echo "$VINEFLOWER_SHA256  $VINEFLOWER_JAR" | sha256sum --check --status || {
+    echo "Vineflower SHA-256 verification failed"
+    exit 1
+  }
   rm -rf "$WORK/source"
   mkdir -p "$WORK/source"
   java -jar "$VINEFLOWER_JAR" "$JAR" "$WORK/source"
