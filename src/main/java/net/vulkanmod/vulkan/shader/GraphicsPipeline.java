@@ -1,5 +1,6 @@
 package net.vulkanmod.vulkan.shader;
 
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
@@ -274,7 +275,7 @@ public class GraphicsPipeline extends Pipeline {
         final VkVertexInputBindingDescription.Buffer bindingDescriptions;
 
         VertexInputDescription(VertexFormat vertexFormat) {
-            if (vertexFormat != DefaultVertexFormat.EMPTY) {
+            if (!vertexFormat.getElements().isEmpty()) {
                 this.bindingDescriptions = getBindingDescription(vertexFormat);
                 this.attributeDescriptions = getAttributeDescriptions(vertexFormat);
             }
@@ -317,116 +318,27 @@ public class GraphicsPipeline extends Pipeline {
             posDescription.location(i);
 
             VertexFormatElement formatElement = elements.get(i);
-            VertexFormatElement.Usage usage = formatElement.usage();
-            VertexFormatElement.Type type = formatElement.type();
-            int elementCount = formatElement.count();
+            GpuFormat format = formatElement.format();
+            String semantic = formatElement.name();
 
-            switch (usage) {
-                case POSITION -> {
-                    switch (type) {
-                        case FLOAT -> {
-                            posDescription.format(VK_FORMAT_R32G32B32_SFLOAT);
-                            posDescription.offset(offset);
+            int vkFormat = switch (format) {
+                case RGB32_FLOAT -> VK_FORMAT_R32G32B32_SFLOAT;
+                case RGBA16_SINT -> VK_FORMAT_R16G16B16A16_SINT;
+                case RGBA8_SINT -> VK_FORMAT_R8G8B8A8_SINT;
+                case RGBA8_UNORM -> VK_FORMAT_R8G8B8A8_UNORM;
+                case R32_UINT -> VK_FORMAT_R32_UINT;
+                case RG32_FLOAT -> VK_FORMAT_R32G32_SFLOAT;
+                case RG16_SINT -> VK_FORMAT_R16G16_SINT;
+                case RG16_UINT -> VK_FORMAT_R16G16_UINT;
+                case RGBA8_SNORM -> VK_FORMAT_R8G8B8A8_SNORM;
+                case R16_SINT -> VK_FORMAT_R16_SINT;
+                case R32_SINT -> VK_FORMAT_R32_SINT;
+                case R32_FLOAT -> VK_FORMAT_R32_SFLOAT;
+                default -> throw new IllegalArgumentException("Unsupported vertex format " + format + " for " + semantic);
+            };
 
-                            offset += 12;
-                        }
-                        case SHORT -> {
-                            posDescription.format(VK_FORMAT_R16G16B16A16_SINT);
-                            posDescription.offset(offset);
-
-                            offset += 8;
-                        }
-                        case BYTE -> {
-                            posDescription.format(VK_FORMAT_R8G8B8A8_SINT);
-                            posDescription.offset(offset);
-
-                            offset += 4;
-                        }
-                    }
-
-                }
-
-                case COLOR -> {
-                    switch (type) {
-                        case UBYTE -> {
-                            posDescription.format(VK_FORMAT_R8G8B8A8_UNORM);
-                            posDescription.offset(offset);
-
-                            offset += 4;
-                        }
-                        case UINT -> {
-                            posDescription.format(VK_FORMAT_R32_UINT);
-                            posDescription.offset(offset);
-
-                            offset += 4;
-                        }
-                    }
-                }
-
-                case UV -> {
-                    switch (type) {
-                        case FLOAT -> {
-                            posDescription.format(VK_FORMAT_R32G32_SFLOAT);
-                            posDescription.offset(offset);
-
-                            offset += 8;
-                        }
-                        case SHORT -> {
-                            posDescription.format(VK_FORMAT_R16G16_SINT);
-                            posDescription.offset(offset);
-
-                            offset += 4;
-                        }
-                        case USHORT -> {
-                            posDescription.format(VK_FORMAT_R16G16_UINT);
-                            posDescription.offset(offset);
-
-                            offset += 4;
-                        }
-                        case UINT -> {
-                            posDescription.format(VK_FORMAT_R32_UINT);
-                            posDescription.offset(offset);
-
-                            offset += 4;
-                        }
-                    }
-                }
-
-                case NORMAL -> {
-                    posDescription.format(VK_FORMAT_R8G8B8A8_SNORM);
-                    posDescription.offset(offset);
-
-                    offset += 4;
-                }
-
-                case GENERIC -> {
-                    if (type == VertexFormatElement.Type.SHORT && elementCount == 1) {
-                        posDescription.format(VK_FORMAT_R16_SINT);
-                        posDescription.offset(offset);
-
-                        offset += 2;
-                    }
-                    else if (type == VertexFormatElement.Type.INT && elementCount == 1) {
-                        posDescription.format(VK_FORMAT_R32_SINT);
-                        posDescription.offset(offset);
-
-                        offset += 4;
-                    }
-                    else if (type == VertexFormatElement.Type.FLOAT && elementCount == 1) {
-                        posDescription.format(VK_FORMAT_R32_SFLOAT);
-                        posDescription.offset(offset);
-
-                        offset += 4;
-                    }
-                    else {
-                        throw new RuntimeException(String.format("Unknown type: %s", type));
-                    }
-                }
-
-                default -> throw new RuntimeException(String.format("Unknown format: %s", usage));
-            }
-
-            posDescription.offset(((VertexFormatMixed) (vertexFormat)).getOffset(i));
+            posDescription.format(vkFormat);
+            posDescription.offset(formatElement.offset());
         }
 
         return attributeDescriptions.rewind();
