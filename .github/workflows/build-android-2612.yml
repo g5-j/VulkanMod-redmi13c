@@ -1,0 +1,43 @@
+name: Compile Android patch against VulkanMod 26.1.2
+
+on:
+  push:
+    branches:
+      - android/26.2-redmi13c-rebuild
+    paths:
+      - android/patches/26.1.2/**
+      - tools/build-android-2612.sh
+      - .github/workflows/build-android-2612.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-2612-patch
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Build Android patch
+        run: bash tools/build-android-2612.sh
+
+      - name: Upload patched JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: vulkanmod-26.1.2-android-patch-intermediate
+          path: build/android-26.1.2/VulkanMod-0.6.8+26.1.2-Android-patch.jar
+          if-no-files-found: error
+          retention-days: 14
