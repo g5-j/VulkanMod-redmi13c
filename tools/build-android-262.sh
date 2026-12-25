@@ -13,7 +13,7 @@ rm -rf "$PROJECT"
 mkdir -p "$PROJECT/src/main/java/net" "$PROJECT/src/main/resources/META-INF/jars"
 
 echo "==> Assembling the 26.1.2 source tree as a 26.2 migration workspace..."
-cp -a "$BASE/source/net/vulkanmod" "$PROJECT/src/main/java/net/"
+cp -a "$ROOT/src/main/java/net/vulkanmod" "$PROJECT/src/main/java/net/"
 cp -a "$BASE/upstream-jar/assets" "$PROJECT/src/main/resources/"
 cp "$BASE/upstream-jar/vulkanmod.mixins.json" "$PROJECT/src/main/resources/"
 cp "$BASE/upstream-jar/vulkanmod.accesswidener" "$PROJECT/src/main/resources/"
