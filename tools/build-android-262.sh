@@ -96,12 +96,12 @@ loom {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    add("implementation", "net.fabricmc:fabric-loader:${project.loader_version}")
 
     ext.includeModule = { name ->
         def module = fabricApi.module(name, project.fabric_version)
-        modImplementation(module)
-        include(module)
+        add("implementation", module)
+        add("include", module)
     }
 
     includeModule("fabric-api-base")
