@@ -2,7 +2,7 @@ package net.vulkanmod.render.engine;
 
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.opengl.*;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.BindGroupLayout;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import net.vulkanmod.vulkan.shader.Pipeline;
@@ -25,11 +25,11 @@ public class EGlProgram {
         this.debugLabel = string;
     }
 
-    public void setupUniforms(Pipeline pipeline, List<RenderPipeline.UniformDescription> uniformDescriptions, List<String> samplers) {
+    public void setupUniforms(Pipeline pipeline, List<BindGroupLayout.UniformDescription> uniformDescriptions, List<String> samplers) {
         int i = 0;
         int j = 0;
 
-        for (RenderPipeline.UniformDescription uniformDescription : uniformDescriptions) {
+        for (BindGroupLayout.UniformDescription uniformDescription : uniformDescriptions) {
             String name = uniformDescription.name();
 
             Uniform uniform = switch (uniformDescription.type()) {
